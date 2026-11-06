@@ -167,6 +167,7 @@ mod test {
             status: None,
             status_details: Vec::new(),
             topology: None,
+            input_digest: None,
             submods: BTreeMap::from([("test".to_string(), incomplete_appraisal())]),
             extensions: Extensions::new(),
         };
@@ -200,6 +201,7 @@ mod test {
             status: None,
             status_details: Vec::new(),
             topology: None,
+            input_digest: None,
             submods: BTreeMap::from([("PARSEC_TPM".to_string(), incomplete_appraisal())]),
             extensions: Extensions::new(),
         };
