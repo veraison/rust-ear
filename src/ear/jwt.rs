@@ -148,7 +148,8 @@ fn alg_to_jwt_alg(alg: &Algorithm) -> Result<jwt::Algorithm, Error> {
 #[rustfmt::skip::macros(vec)]
 mod test {
     use super::*;
-    use crate::{Appraisal, Extensions, VerifierID, EAR_PROFILE};
+    use crate::ear::test::incomplete_appraisal;
+    use crate::{Extensions, VerifierID, EAR_PROFILE};
     use std::collections::BTreeMap;
 
     #[test]
@@ -164,8 +165,9 @@ mod test {
             raw_evidence: None,
             nonce: None,
             status: None,
+            status_details: Vec::new(),
             topology: None,
-            submods: BTreeMap::from([("test".to_string(), Appraisal::new())]),
+            submods: BTreeMap::from([("test".to_string(), incomplete_appraisal())]),
             extensions: Extensions::new(),
         };
 
@@ -196,8 +198,9 @@ mod test {
             raw_evidence: None,
             nonce: None,
             status: None,
+            status_details: Vec::new(),
             topology: None,
-            submods: BTreeMap::from([("PARSEC_TPM".to_string(), Appraisal::new())]),
+            submods: BTreeMap::from([("PARSEC_TPM".to_string(), incomplete_appraisal())]),
             extensions: Extensions::new(),
         };
 

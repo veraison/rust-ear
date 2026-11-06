@@ -252,7 +252,8 @@ fn alg_to_cose(alg: &Algorithm) -> Result<i32, Error> {
 #[rustfmt::skip::macros(vec)]
 mod test {
     use super::*;
-    use crate::{Appraisal, Extensions, VerifierID, EAR_PROFILE};
+    use crate::ear::test::incomplete_appraisal;
+    use crate::{Extensions, VerifierID, EAR_PROFILE};
     use std::collections::BTreeMap;
 
     #[test]
@@ -268,8 +269,9 @@ mod test {
             raw_evidence: None,
             nonce: None,
             status: None,
+            status_details: Vec::new(),
             topology: None,
-            submods: BTreeMap::from([("test".to_string(), Appraisal::new())]),
+            submods: BTreeMap::from([("test".to_string(), incomplete_appraisal())]),
             extensions: Extensions::new(),
         };
 
