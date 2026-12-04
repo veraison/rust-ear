@@ -277,9 +277,10 @@
 //!
 //! The same goes when signing as COSE_Sign1Message. Only `alg` header is set by default, however,
 //! `_with_header` signing methods can be used to specify a custom `cose::headers::CoseHeader`,
-//! which can be reating from an algorithm using `new_cwt_header`.
+//! which can be reating from an algorithm using `new_cwt_header`. The following example needs both
+//! the `cose` and `jwt` features.
 //!
-//! ```ignore (requires the cose and jwt features)
+//! ```rust,ignore
 //! use std::collections::BTreeMap;
 //! use ear::{
 //!     claim, Ear, VerifierID, Algorithm, Appraisal, Extensions, EAR_PROFILE, new_jwt_header,

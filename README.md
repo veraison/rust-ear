@@ -3,7 +3,7 @@
 An implementation of EAT Attestation Results token.
 
 This crate provides an implementation of attestation results tokens that conforms to EAT
-Attestation Results [draft-ietf-rats-ear-04] specification. This defines a token intended to
+Attestation Results [draft-ietf-rats-ear-05] specification. This defines a token intended to
 communicate a set of appraisals of attested evidence produced by a verifier. Each appraisal is
 based around a set of trust claims defined by Attestation Results for Secure Interactions
 (AR4SI) [draft-ietf-rats-ar4si].
@@ -11,7 +11,7 @@ based around a set of trust claims defined by Attestation Results for Secure Int
 The attestation result may be serialized as a signed JSON or CBOR token (using JWT and COSE,
 respectively).
 
-[draft-ietf-rats-ear-04]: https://datatracker.ietf.org/doc/draft-ietf-rats-ear/
+[draft-ietf-rats-ear-05]: https://datatracker.ietf.org/doc/draft-ietf-rats-ear/
 [draft-ietf-rats-ar4si]: https://datatracker.ietf.org/doc/draft-ietf-rats-ar4si/
 
 # Crate features
@@ -41,7 +41,7 @@ ear = { version = "0.5", default-features = false, features = ["cose", "log"] }
 
 ```rust
 use std::collections::BTreeMap;
-use ear::{Ear, VerifierID, Algorithm, Appraisal, Extensions, EAR_PROFILE};
+use ear::{claim, Ear, VerifierID, Algorithm, Appraisal, Extensions, EAR_PROFILE};
 
 const SIGNING_KEY: &str = "-----BEGIN PRIVATE KEY-----
 MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgPp4XZRnRHSMhGg0t
@@ -51,6 +51,10 @@ MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgPp4XZRnRHSMhGg0t
 ";
 
 fn main() {
+    let mut appraisal = Appraisal::new();
+    appraisal.trust_vector.instance_identity.set(claim::TRUSTWORTHY_INSTANCE);
+    appraisal.update_status_from_trust_vector();
+
     let token = Ear{
         profile: EAR_PROFILE.to_string(),
         iat: 1,
@@ -62,8 +66,10 @@ fn main() {
         raw_evidence: None,
         nonce: None,
         status: None,
+        status_details: Vec::new(),
         topology: None,
-        submods: BTreeMap::from([("test".to_string(), Appraisal::new())]),
+        input_digest: None,
+        submods: BTreeMap::from([("test".to_string(), appraisal)]),
         extensions: Extensions::new(),
     };
 
@@ -95,11 +101,11 @@ fn main() {
 
 # Extensions and Profiles
 
-EAR supports extension at top level (i.e. within the [`Ear`] struct), and also within
-[`Appraisal`]s. An extension is an additional field definition. Extensions can be defined by
+EAR supports extension at top level (i.e. within the [`Ear`](https://docs.rs/ear/latest/ear/ear/struct.Ear.html) struct), and also within
+[`Appraisal`](https://docs.rs/ear/latest/ear/appraisal/struct.Appraisal.html)s. An extension is an additional field definition. Extensions can be defined by
 registering them with the `extensions` field of the corresponding struct. When registering an
 extension, you must provide a string name (used in JSON), an integer key (used in CBOR), and an
-[`RawValueKind`] indicating which [`RawValue`]s are valid.
+[`RawValueKind`](https://docs.rs/ear/latest/ear/raw/enum.RawValueKind.html) indicating which [`RawValue`](https://docs.rs/ear/latest/ear/raw/enum.RawValue.html)s are valid.
 
 ## Registering individual extensions
 
@@ -140,20 +146,20 @@ assert_eq!(
 );
 ```
 
-Note: if you've obtained the [`Ear`] by deserializing from CBOR/JSON, [`Extensions`] struct
+Note: if you've obtained the [`Ear`](https://docs.rs/ear/latest/ear/ear/struct.Ear.html) by deserializing from CBOR/JSON, [`Extensions`](https://docs.rs/ear/latest/ear/extension/struct.Extensions.html) struct
 will cache any values for any unexpected fields, so that when you register extensions
 afterwards, the corresponding unmarshaled values will be accessible.
 
 ## Using Profiles
 
-Sets of extensions can be associated together within [`Profile`]s. A [`Profile`] can be
-registered, and can then be retrieved by its `id` when creating a new [`Ear`] or [`Appraisal`]
+Sets of extensions can be associated together within [`Profile`](https://docs.rs/ear/latest/ear/extension/struct.Profile.html)s. A [`Profile`](https://docs.rs/ear/latest/ear/extension/struct.Profile.html) can be
+registered, and can then be retrieved by its `id` when creating a new [`Ear`](https://docs.rs/ear/latest/ear/ear/struct.Ear.html) or [`Appraisal`](https://docs.rs/ear/latest/ear/appraisal/struct.Appraisal.html)
 
 ```rust
 use ear::{Ear, Appraisal, RawValueKind, RawValue, Profile, register_profile};
 
 fn init_profile() {
-    let mut profile = Profile::new("tag:ietf.org,2026:rats/ear#04");
+    let mut profile = Profile::new("tag:ietf.org,2026:rats/ear#05");
 
     profile.register_ear_extension(
         "ext.company-name", -65537, RawValueKind::String).unwrap();
@@ -167,10 +173,10 @@ fn main() {
     init_profile();
 
     let mut ear = Ear::new_with_profile(
-        "tag:ietf.org,2026:rats/ear#04").unwrap();
+        "tag:ietf.org,2026:rats/ear#05").unwrap();
     // these will apply to all submods/appraisals within a profiled EAR
     let mut appraisal = Appraisal::new_with_profile(
-        "tag:ietf.org,2026:rats/ear#04").unwrap();
+        "tag:ietf.org,2026:rats/ear#05").unwrap();
 
     ear.extensions.set_by_name(
         "ext.company-name",
@@ -198,7 +204,7 @@ fn main() {
 
 ```
 
-When deserializing an [`Ear`], its `profile` field will automatically be used to look up a
+When deserializing an [`Ear`](https://docs.rs/ear/latest/ear/ear/struct.Ear.html), its `profile` field will automatically be used to look up a
 registred profile and add the associated extensions.
 
 # JWT/CWT common claims
@@ -210,7 +216,8 @@ The following example shows how to include an expiration time. Deserialization r
 whose expiration time has passed.
 
 ```rust
-use ear::{Ear, Algorithm, Appraisal};
+// Signing/verification needs a crypto provider backend compiled in;
+use ear::{claim, Ear, Algorithm, Appraisal};
 use std::time::{SystemTime, Duration, UNIX_EPOCH};
 
 const VERIF_KEY: &str = r#"
@@ -230,10 +237,13 @@ MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgPp4XZRnRHSMhGg0t
 ";
 
 let mut ear = Ear::new();
-ear.profile = "tag:ietf.org,2026:rats/ear#04".to_string();
+ear.profile = "tag:ietf.org,2026:rats/ear#05".to_string();
 ear.vid.build = "vsts 0.0.1".to_string();
 ear.vid.developer = "https://veraison-project.org".to_string();
-ear.submods.insert("road-runner-trap".to_string(), Appraisal::new());
+let mut appraisal = Appraisal::new();
+appraisal.trust_vector.instance_identity.set(claim::TRUSTWORTHY_INSTANCE);
+appraisal.update_status_from_trust_vector();
+ear.submods.insert("road-runner-trap".to_string(), appraisal);
 
 // expire 10 days from now
 let exp = SystemTime::now().checked_add(Duration::from_secs(60*60*24*10)).unwrap()
@@ -261,12 +271,13 @@ JWT based on the the specified algorithm. If other headers need to be specified,
 
 The same goes when signing as COSE_Sign1Message. Only `alg` header is set by default, however,
 `_with_header` signing methods can be used to specify a custom `cose::headers::CoseHeader`,
-which can be reating from an algorithm using `new_cwt_header`.
+which can be reating from an algorithm using `new_cwt_header`. The following example needs both
+the `cose` and `jwt` features.
 
 ```rust
 use std::collections::BTreeMap;
 use ear::{
-    Ear, VerifierID, Algorithm, Appraisal, Extensions, EAR_PROFILE, new_jwt_header,
+    claim, Ear, VerifierID, Algorithm, Appraisal, Extensions, EAR_PROFILE, new_jwt_header,
     new_cose_header,
 };
 
@@ -278,6 +289,10 @@ MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgPp4XZRnRHSMhGg0t
 ";
 
 fn main() {
+    let mut appraisal = Appraisal::new();
+    appraisal.trust_vector.instance_identity.set(claim::TRUSTWORTHY_INSTANCE);
+    appraisal.update_status_from_trust_vector();
+
     let token = Ear{
         profile: EAR_PROFILE.to_string(),
         iat: 1,
@@ -289,8 +304,10 @@ fn main() {
         raw_evidence: None,
         nonce: None,
         status: None,
+        status_details: Vec::new(),
         topology: None,
-        submods: BTreeMap::from([("test".to_string(), Appraisal::new())]),
+        input_digest: None,
+        submods: BTreeMap::from([("test".to_string(), appraisal)]),
         extensions: Extensions::new(),
     };
 
