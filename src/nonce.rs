@@ -9,7 +9,7 @@ use serde::ser::{Serialize, SerializeSeq as _, Serializer};
 use crate::base64::Bytes;
 use crate::error::Error;
 
-/// The canonical JWT/JSON representation of `eat_nonce` is defined by draft-ietf-rats-ear-04:
+/// The canonical JWT/JSON representation of `eat_nonce` is defined by draft-ietf-rats-ear-05:
 /// when serialized as JWT, the nonce MUST be base64 encoded.
 ///
 /// The decoded bytes are kept internally so the nonce can be serialized as standard Base64 text in
@@ -41,7 +41,7 @@ impl TryFrom<&Vec<u8>> for OneNonce {
 }
 
 fn decode_nonce(v: &str) -> Result<Vec<u8>, Error> {
-    // draft-ietf-rats-ear-04 requires standard Base64 when the nonce is serialized as JWT/JSON.
+    // draft-ietf-rats-ear-05 requires standard Base64 when the nonce is serialized as JWT/JSON.
     // The legacy URL-safe decoders below are compatibility-only: they allow older inputs to parse,
     // but canonical output remains standard Base64 and is the form that should be emitted.
     general_purpose::STANDARD
@@ -140,10 +140,10 @@ impl Visitor<'_> for OneNonceVisitor {
 /// Echoed back by the verifier to provide freshness.
 ///
 /// JSON uses standard base64 text and CBOR uses byte strings, as defined by [RFC 9711, Section 4.1]
-/// and referenced by [draft-ietf-rats-ear-04, Sections 3 and 3.1].
+/// and referenced by [draft-ietf-rats-ear-05, Sections 3 and 3.2].
 ///
 /// [RFC 9711, Section 4.1]: https://www.rfc-editor.org/rfc/rfc9711.html#section-4.1
-/// [draft-ietf-rats-ear-04, Sections 3 and 3.1]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-04.html#section-3
+/// [draft-ietf-rats-ear-05, Sections 3 and 3.2]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-05.html#section-3
 #[derive(Debug, PartialEq)]
 pub struct Nonce(Vec<OneNonce>);
 

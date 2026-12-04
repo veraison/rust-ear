@@ -70,18 +70,18 @@ pub struct Ear {
     pub status_details: Vec<String>,
     /// Raw evidence submitted for appraisal, wrapped in a Record CMW (`ear_raw_evidence` / 1002)
     ///
-    /// [draft-ietf-rats-ear-04, Section 3] restricts this claim to `cmw-record`; CMW Collections
+    /// [draft-ietf-rats-ear-05, Section 3] restricts this claim to `cmw-record`; CMW Collections
     /// are rejected by [`Ear::validate`].
     ///
-    /// [draft-ietf-rats-ear-04, Section 3]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-04.html#section-3
+    /// [draft-ietf-rats-ear-05, Section 3]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-05.html#section-3
     pub raw_evidence: Option<CMW>,
     /// Device attester graph as adjacency lists (`ear_device_topology` / 1007)
     ///
-    /// Per [draft-ietf-rats-ear-04, Section 3], attesters are represented by their corresponding
+    /// Per [draft-ietf-rats-ear-05, Section 3], attesters are represented by their corresponding
     /// `submods` labels. This implementation enforces the CDDL non-empty constraints, but does not
     /// require topology labels to exist in `submods`.
     ///
-    /// [draft-ietf-rats-ear-04, Section 3]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-04.html#section-3
+    /// [draft-ietf-rats-ear-05, Section 3]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-05.html#section-3
     pub topology: Option<BTreeMap<String, Vec<String>>>,
     /// Digest of the appraisal request input that produced this EAR (`ear_input_digest` / 1008)
     ///
