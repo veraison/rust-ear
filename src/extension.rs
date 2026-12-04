@@ -35,8 +35,8 @@ enum CollectedKey {
 /// A CWT claim key can be either an integer or text.
 ///
 /// Unknown claims of either form must remain parseable so they can be ignored as required by
-/// draft-ietf-rats-ear-04, Section 4:
-/// <https://www.ietf.org/archive/id/draft-ietf-rats-ear-04.html#section-4>.
+/// draft-ietf-rats-ear-05, Section 4:
+/// <https://www.ietf.org/archive/id/draft-ietf-rats-ear-05.html#section-4>.
 #[derive(Debug, PartialEq)]
 pub(crate) enum ClaimKey {
     Integer(i64),

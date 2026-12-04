@@ -37,10 +37,10 @@ pub struct Appraisal {
     pub status_details: Vec<String>,
     /// Contains the trustworthiness claims made in the appraisal
     ///
-    /// When present on the wire, [draft-ietf-rats-ear-04 Appendix A] requires this map to be
+    /// When present on the wire, [draft-ietf-rats-ear-05 Appendix A] requires this map to be
     /// non-empty.
     ///
-    /// [draft-ietf-rats-ear-04 Appendix A]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-04.html#appendix-A
+    /// [draft-ietf-rats-ear-05 Appendix A]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-05.html#appendix-A
     pub trust_vector: TrustVector,
     /// Reasons for the values of trustworthiness vector categories, keyed by category name, e.g.
     /// `"executables"` (`ear_trustworthiness_vector_details` / 1011)
@@ -53,9 +53,9 @@ pub struct Appraisal {
     pub trust_vector_details: BTreeMap<String, Vec<String>>,
     /// Identifiers of the policies applied by the verifier (`ear_appraisal_policy_ids` / 1003)
     ///
-    /// [draft-ietf-rats-ear-04, Section 3.1] requires a present list to be non-empty.
+    /// [draft-ietf-rats-ear-05, Section 3.2] requires a present list to be non-empty.
     ///
-    /// [draft-ietf-rats-ear-04, Section 3.1]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-04.html#section-3.1
+    /// [draft-ietf-rats-ear-05, Section 3.2]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-05.html#section-3.2
     pub policy_ids: Vec<String>,
     /// The nonce extracted from the evidence this appraisal is based on (`eat_nonce` / 10)
     ///
@@ -66,19 +66,19 @@ pub struct Appraisal {
     ///
     /// [Appendix A] requires a present claims map to be non-empty.
     ///
-    /// TODO(draft-04): [Appendix A] permits integer keys in CBOR claims maps. The public API
+    /// TODO: [Appendix A] permits integer keys in CBOR claims maps. The public API
     /// intentionally uses strings for JSON/CBOR interoperability in this release.
     ///
-    /// [Appendix A]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-04.html#appendix-A
+    /// [Appendix A]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-05.html#appendix-A
     pub attester_claims: BTreeMap<String, RawValue>,
     /// Claims with Verifier authority added during appraisal (`ear_verifier_claims` / 1006)
     ///
     /// [Appendix A] requires a present claims map to be non-empty.
     ///
-    /// TODO(draft-04): [Appendix A] permits integer keys in CBOR claims maps. The public API
+    /// TODO: [Appendix A] permits integer keys in CBOR claims maps. The public API
     /// intentionally uses strings for JSON/CBOR interoperability in this release.
     ///
-    /// [Appendix A]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-04.html#appendix-A
+    /// [Appendix A]: https://www.ietf.org/archive/id/draft-ietf-rats-ear-05.html#appendix-A
     pub verifier_claims: BTreeMap<String, RawValue>,
     /// Claims with Endorser authority added during appraisal using Endorsements, keyed by the
     /// supply chain entity that asserted them (`ear_endorser_claims` / 1014)
