@@ -19,6 +19,10 @@
 //! - **`cose`** *(enabled by default)*: signing and verification of EARs as `COSE_Sign1`
 //!   (CBOR) tokens.
 //! - **`jwt`** *(enabled by default)*: signing and verification of EARs as JWT (JSON) tokens.
+//!   It needs one of the following crypto backends:
+//!   - **`aws-lc-rs`** *(enabled by default)*: uses aws-lc-rs for JWT signing and verification.
+//!   - **`openssl`**: uses OpenSSL for JWT signing and verification instead. The crate installs
+//!     the backend before its first use.
 //! - **`log`**: makes the crate's silent behaviors observable by emitting [`tracing`] events
 //!   for them. Currently, this covers claims that are dropped or cached without failing
 //!   deserialization, e.g. an unregistered extension or a CBOR key outside the `i32` range;
@@ -217,10 +221,10 @@
 //! (expiration time) claim. Other common JWT/CWT claims can be included as extensions.
 //!
 //! The following example shows how to include an expiration time. Deserialization rejects an EAR
-//! whose expiration time has passed.
+//! whose expiration time has passed. It signs a JWT, so it needs one of the
+//! [JWT crypto backends](#crate-features).
 //!
 //! ```
-//! // Signing/verification needs a crypto provider backend compiled in;
 //! # #[cfg(any(feature = "aws-lc-rs", feature = "openssl"))] {
 //! use ear::{claim, Ear, Algorithm, Appraisal};
 //! use std::time::{SystemTime, Duration, UNIX_EPOCH};
